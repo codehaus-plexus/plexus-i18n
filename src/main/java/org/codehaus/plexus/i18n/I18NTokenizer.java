@@ -57,10 +57,12 @@ public class I18NTokenizer implements Iterator<Locale> {
      * (i.e. <code>en, es;q=0.8, zh-TW;q=0.1</code>).
      */
     public I18NTokenizer(String header) {
-        StringTokenizer tok = new StringTokenizer(header, LOCALE_SEPARATOR);
-        while (tok.hasMoreTokens()) {
+        for (String token : header.split(LOCALE_SEPARATOR)) {
+            if (token.isEmpty()) {
+                continue;
+            }
             AcceptLanguage acceptLang = new AcceptLanguage();
-            String element = tok.nextToken().trim();
+            String element = token.trim();
             int index;
 
             // Record and cut off any quality value that comes after a

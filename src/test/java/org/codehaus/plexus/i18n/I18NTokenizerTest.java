@@ -59,6 +59,7 @@ import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Test case for the locale tokenizer.
@@ -77,5 +78,38 @@ class I18NTokenizerTest {
         assertEquals("es", locale.getLanguage(), "Either wrong language or order parsing: " + locale);
         locale = tok.next();
         assertEquals("TW", locale.getCountry(), "Either wrong country or order parsing: " + locale);
+    }
+
+    @Test
+    void emptySegmentsAreSkipped() {
+        I18NTokenizer tok = new I18NTokenizer(",,en,,es;q=0.8,");
+        assertEquals("en", tok.next().getLanguage());
+        assertEquals("es", tok.next().getLanguage());
+        assertFalse(tok.hasNext());
+    }
+
+    @Test
+    void emptyHeaderHasNoLocales() {
+        assertFalse(new I18NTokenizer("").hasNext());
+        assertFalse(new I18NTokenizer(",,,").hasNext());
+    }
+
+    @Test
+    void whitespaceIsTrimmedAroundSegments() {
+        I18NTokenizer tok = new I18NTokenizer("  en-US , es ; q=0.8 ");
+        Locale locale = tok.next();
+        assertEquals("en", locale.getLanguage());
+        assertEquals("US", locale.getCountry());
+        assertEquals("es", tok.next().getLanguage());
+        assertFalse(tok.hasNext());
+    }
+
+    @Test
+    void whitespaceOnlySegmentIsKeptAsEmptyLocale() {
+        // a blank segment is not an empty token: it survives tokenizing and is trimmed to an empty locale
+        I18NTokenizer tok = new I18NTokenizer("en, ,es;q=0.5");
+        assertEquals("en", tok.next().getLanguage());
+        assertEquals("", tok.next().getLanguage());
+        assertEquals("es", tok.next().getLanguage());
     }
 }
