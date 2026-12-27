@@ -7,6 +7,9 @@ reporting plugins use it to localise generated report text. It is a thin conveni
 
 ## Build and test
 
+For lookup changes, test both a locale with a matching bundle and one that falls back to the
+default.
+
 - `mvn verify` builds. CI calls the shared `codehaus-plexus/.github` build workflow (default
   `mvn verify javadoc:javadoc`, on the shared JDK and operating system matrix) and then the shared
   deploy workflow.
@@ -21,13 +24,12 @@ reporting plugins use it to localise generated report text. It is a thin conveni
 
 ## Documentation updates
 
-A change that users or contributors can notice ships with the documentation it affects, in the
-same pull request. A refactor with no visible effect needs none.
+Update affected docs in the same PR for user or contributor changes. Internal refactors need no docs.
 
 - There are no `src/site` pages: the published site is generated from the POM and the Javadoc, and
   the README is the user guide. A change to the `I18N` API or to how bundles and locales are
   resolved: the Javadoc, and the usage example in `README.md`.
 - The Java requirement, or how to build and release: `README.md`.
 - A change to the project description: the `<description>` in the POM and the opening of `README.md`.
-- A new convention, build gate or test fixture: this file.
+- Record new conventions, gates and fixtures here.
 
