@@ -55,11 +55,13 @@ package org.codehaus.plexus.i18n;
  */
 
 import java.util.Locale;
+import java.util.NoSuchElementException;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test case for the locale tokenizer.
@@ -69,6 +71,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * @version $Id: I18NTokenizerTest.java 831 2004-06-16 17:01:12Z jvanzyl $
  */
 class I18NTokenizerTest {
+    @Test
+    void iteratesByQualityAndPreservesTies() {
+        I18NTokenizer tokens = new I18NTokenizer("fr;q=0.5, en, de;q=0.5");
+        assertEquals(Locale.ENGLISH, tokens.next());
+        assertEquals(Locale.FRENCH, tokens.next());
+        assertEquals(Locale.GERMAN, tokens.next());
+        assertFalse(tokens.hasNext());
+        assertThrows(NoSuchElementException.class, tokens::next);
+        assertThrows(UnsupportedOperationException.class, tokens::remove);
+    }
+
     @Test
     void localeTokenizer() {
         I18NTokenizer tok = new I18NTokenizer("en, es;q=0.8, zh-TW;q=0.1");
