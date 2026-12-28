@@ -16,7 +16,11 @@ package org.codehaus.plexus.i18n;
  * limitations under the License.
  */
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Parses the HTTP <code>Accept-Language</code> header as per section
@@ -48,7 +52,7 @@ public class I18NTokenizer implements Iterator<Locale> {
     /**
      * The parsed locales.
      */
-    private final List<AcceptLanguage> locales = new ArrayList<>(3);
+    private final Iterator<AcceptLanguage> locales;
 
     /**
      * Parses the <code>Accept-Language</code> header.
@@ -57,6 +61,7 @@ public class I18NTokenizer implements Iterator<Locale> {
      * (i.e. <code>en, es;q=0.8, zh-TW;q=0.1</code>).
      */
     public I18NTokenizer(String header) {
+        List<AcceptLanguage> sorted = new ArrayList<>(3);
         for (String token : header.split(LOCALE_SEPARATOR)) {
             if (token.isEmpty()) {
                 continue;
@@ -89,11 +94,12 @@ public class I18NTokenizer implements Iterator<Locale> {
                 acceptLang.locale = new Locale(element.substring(0, index), element.substring(index + 1));
             }
 
-            locales.add(acceptLang);
+            sorted.add(acceptLang);
         }
 
         // Sort by quality in descending order.
-        locales.sort(Collections.reverseOrder());
+        sorted.sort(Collections.reverseOrder());
+        locales = sorted.iterator();
     }
 
     /**
@@ -101,7 +107,7 @@ public class I18NTokenizer implements Iterator<Locale> {
      */
     @Override
     public boolean hasNext() {
-        return !locales.isEmpty();
+        return locales.hasNext();
     }
 
     /**
@@ -109,14 +115,11 @@ public class I18NTokenizer implements Iterator<Locale> {
      * <code>Accept-Language</code> header.
      *
      * @return The next highest-rated <code>Locale</code>.
-     * @throws NoSuchElementException No more locales.
+     * @throws java.util.NoSuchElementException No more locales.
      */
     @Override
     public Locale next() {
-        if (locales.isEmpty()) {
-            throw new NoSuchElementException();
-        }
-        return locales.remove(0).locale;
+        return locales.next().locale;
     }
 
     /**
